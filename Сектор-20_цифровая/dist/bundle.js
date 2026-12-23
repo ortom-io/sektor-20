@@ -445,10 +445,12 @@
     }
     return { allowed: true, mode: "relocate_zone" };
   }
-  function canOverseerSpawn(state, kind) {
-    if (state.spawnsThisTurn >= MAX_SPAWNS_PER_TURN) return false;
-    return state.biomass >= SWARM_UNITS[kind].cost;
-  }
+  var MAX_UNIT_COUNTS = { roevik: 8, plevaka: 3, begemot: 3 };
+function canOverseerSpawn(state, kind) {
+  if (state.spawnsThisTurn >= MAX_SPAWNS_PER_TURN) return false;
+  if (state.biomass < SWARM_UNITS[kind].cost) return false;
+  return state.swarms.filter((s) => s.kind === kind).length < MAX_UNIT_COUNTS[kind];
+}
   function canOverseerRush(state) {
     if (state.rushUsedThisTurn) return false;
     if (state.biomass < SWARM_RUSH_COST) return false;

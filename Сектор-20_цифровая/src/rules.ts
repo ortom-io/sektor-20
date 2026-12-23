@@ -312,9 +312,17 @@ export function canDefenderSapper(state: BoardGameState): {
 
 // ==================== OVERSEER ACTION CHECKS ====================
 
+export const MAX_UNIT_COUNTS: Record<SwarmKind, number> = {
+  roevik: 8,
+  plevaka: 3,
+  begemot: 3,
+};
+
 export function canOverseerSpawn(state: BoardGameState, kind: SwarmKind): boolean {
   if (state.spawnsThisTurn >= MAX_SPAWNS_PER_TURN) return false;
-  return state.biomass >= SWARM_UNITS[kind].cost;
+  if (state.biomass < SWARM_UNITS[kind].cost) return false;
+  const onBoard = state.swarms.filter((s) => s.kind === kind).length;
+  return onBoard < MAX_UNIT_COUNTS[kind];
 }
 
 export function canOverseerRush(state: BoardGameState): boolean {
