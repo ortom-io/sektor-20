@@ -43,4 +43,6 @@ if __name__ == "__main__":
     run_step("generate_rules_pdf.py")
     # 3. Питч-презентация (10 слайдов PDF + PNG)
     run_step("generate_pitch.py")
+    # 4. Отчёт о тестировании (1 стр. A4 PDF)
+    run_step("generate_report_pdf.py")
     print("\nГотово! Все материалы «Сектор 20» успешно пересобраны.")

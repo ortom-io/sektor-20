@@ -825,29 +825,29 @@ def generate_pnp_sheet(a3_cell_h_mm, a4_cell_h_mm):
     chasm_spr = load_rgba("sprites/chasm_ravine.png")
     draw.text((rx, 185), "ПОЛОСКИ ОБРЫВОВ (кл. 7, 12, 17):", font=fnt(FONT_BOLD, 28), fill=(15, 23, 42, 255))
     cy = 235
-    cw_strip = int(round(68 * MM_TO_PX))
-    ch_strip = int(round(20 * MM_TO_PX))
+    cw_strip = int(round(57 * MM_TO_PX))
+    ch_strip = int(round(17 * MM_TO_PX))
     for lbl in ["ОБРЫВ кл. 7  •  Цена: 3 Дет.", "ОБРЫВ кл. 12 •  Цена: 4 Дет.", "ОБРЫВ кл. 17 •  Цена: 4 Дет."]:
         draw.rectangle([rx, cy, rx + cw_strip, cy + ch_strip], fill=(24, 24, 27, 255), outline=(217, 119, 6, 255), width=4)
-        cs = chasm_spr.resize((cw_strip - 12, ch_strip - 12), Image.Resampling.LANCZOS)
-        canvas.alpha_composite(cs, (rx + 6, cy + 6))
+        cs = chasm_spr.resize((cw_strip - 10, ch_strip - 10), Image.Resampling.LANCZOS)
+        canvas.alpha_composite(cs, (rx + 5, cy + 5))
         draw = ImageDraw.Draw(canvas, "RGBA")
-        draw_text_box(draw, rx + cw_strip / 2, cy + ch_strip / 2, lbl, fnt(FONT_BOLD, 26),
-                      (254, 243, 199, 255), (15, 23, 42, 225), (245, 158, 11, 255), pad_x=16, pad_y=6)
-        cy += ch_strip + 26
+        draw_text_box(draw, rx + cw_strip / 2, cy + ch_strip / 2, lbl, fnt(FONT_BOLD, 23),
+                      (254, 243, 199, 255), (15, 23, 42, 225), (245, 158, 11, 255), pad_x=12, pad_y=5)
+        cy += ch_strip + 24
 
-    # BASE TOKEN (spans both lanes!)
-    draw.text((rx, cy + 16), "ФИШКА БАЗЫ (ставится на обе дорожки):", font=fnt(FONT_BOLD, 28), fill=(15, 23, 42, 255))
-    by = cy + 62
-    bw_tok = int(round(66 * MM_TO_PX))
-    bh_tok = int(round(24 * MM_TO_PX))
+    # BASE TOKEN (57 x 17 mm — fits cleanly inside A3 57.6x17.4 mm AND spans both lanes on 2xA4!)
+    draw.text((rx, cy + 16), "ФИШКА БАЗЫ (57×17 мм, обе дорожки):", font=fnt(FONT_BOLD, 26), fill=(15, 23, 42, 255))
+    by = cy + 58
+    bw_tok = int(round(57 * MM_TO_PX))
+    bh_tok = int(round(17 * MM_TO_PX))
     base_spr = load_rgba("sprites/base_crawler.png")
-    draw.rounded_rectangle([rx, by, rx + bw_tok, by + bh_tok], radius=18, fill=(15, 23, 42, 255), outline=(56, 189, 248, 255), width=5)
-    bs = base_spr.resize((int(bh_tok * 1.9), int(bh_tok * 0.92)), Image.Resampling.LANCZOS)
+    draw.rounded_rectangle([rx, by, rx + bw_tok, by + bh_tok], radius=16, fill=(15, 23, 42, 255), outline=(56, 189, 248, 255), width=5)
+    bs = base_spr.resize((int(bh_tok * 1.9), int(bh_tok * 0.90)), Image.Resampling.LANCZOS)
     canvas.alpha_composite(bs, (rx + (bw_tok - bs.width) // 2, by + (bh_tok - bs.height) // 2))
     draw = ImageDraw.Draw(canvas, "RGBA")
-    draw_text_box(draw, rx + bw_tok / 2, by + bh_tok - 24, "БАЗА ИНЖЕНЕРОВ", fnt(FONT_BOLD, 22),
-                  (254, 243, 199, 255), (15, 23, 42, 230), (56, 189, 248, 255), pad_x=12, pad_y=3)
+    draw_text_box(draw, rx + bw_tok / 2, by + bh_tok - 20, "БАЗА ИНЖЕНЕРОВ", fnt(FONT_BOLD, 19),
+                  (254, 243, 199, 255), (15, 23, 42, 230), (56, 189, 248, 255), pad_x=10, pad_y=2)
 
     # --- SECTION 3: TOKENS GRID (Bottom half) ---
     ty = 1710
@@ -893,13 +893,25 @@ def generate_pnp_sheet(a3_cell_h_mm, a4_cell_h_mm):
             (None, "БИО", "0–9", (88, 28, 135, 255), (216, 180, 254, 255)),
         ]
     )
-    next_y = draw_token_row(ty + 40, row1, tok_mm=18.5, gap_mm=2.5)
+    next_y = draw_token_row(ty + 40, row1, tok_mm=15.0, gap_mm=2.5)
 
     # --- SECTION 4: 25 PARTS TOKENS ---
     draw = ImageDraw.Draw(canvas, "RGBA")
-    draw.text((90, next_y + 12), "ДЕТАЛИ (25 шт.):", font=fnt(FONT_BOLD, 28), fill=(15, 23, 42, 255))
+    draw.text((90, next_y + 16), "ДЕТАЛИ (25 шт., 13×13 мм):", font=fnt(FONT_BOLD, 28), fill=(15, 23, 42, 255))
     parts_items = [("sprites/part_token.png", "1 ДЕТ.", "", (30, 41, 59, 255), (245, 158, 11, 255))] * 25
-    draw_token_row(next_y + 56, parts_items, tok_mm=14.0, gap_mm=2.2)
+    after_parts_y = draw_token_row(next_y + 60, parts_items, tok_mm=13.0, gap_mm=2.2)
+
+    # --- CALIBRATION RULER (exact 50 mm = 5 cm scale check!) ---
+    draw = ImageDraw.Draw(canvas, "RGBA")
+    cal_y = min(H - 135, after_parts_y + 40)
+    cal_x = 90
+    cal_w = int(round(50.0 * MM_TO_PX))
+    draw.rectangle([cal_x, cal_y, cal_x + cal_w, cal_y + 38], fill=(15, 23, 42, 255), outline=(15, 23, 42, 255), width=2)
+    for mm_i in range(0, 51, 10):
+        tx = cal_x + int(round(mm_i * MM_TO_PX))
+        draw.line([(tx, cal_y), (tx, cal_y + 38)], fill=(251, 191, 36, 255), width=3)
+    draw_text_centered(draw, cal_x + cal_w / 2, cal_y + 19, "КОНТРОЛЬ МАСШТАБА: РОВНО 50 мм (5 см)", fnt(FONT_BOLD, 21), (255, 255, 255, 255))
+    draw.text((cal_x + cal_w + 30, cal_y + 6), "Фишки жуков/мин/турелей: 15×15 мм (подходят и для A3, и для 2×A4!)", font=fnt(FONT_REG, 24), fill=(51, 65, 85, 255))
 
     p_png = os.path.join(OUT_DIR, "Компоненты_PnP_A4_300dpi.png")
     p_pdf = os.path.join(OUT_DIR, "Компоненты_PnP_A4.pdf")

@@ -513,11 +513,11 @@ def build_slides():
     d = ImageDraw.Draw(s10, "RGBA")
     d.text((1215, 555), "МАТЕРИАЛЫ ПРОЕКТА:", font=fnt(FONT_BOLD, 28), fill=WHITE)
     draw_bullet_list(d, 1215, 610, [
-        "PnP и правила (.pdf): папка PnP-и-Правила/",
-        "Цифровой прототип: Сектор-20_цифровая/",
-        "Видео-презентации: [добавить ссылку]",
-        "Отчёт о тестах: [добавить ссылку]",
-    ], fnt(FONT_REG, 25), 590, bullet_col=AMBER, item_gap=18)
+        "Репозиторий: github.com/ortom-io/sektor-20",
+        "PnP и правила (.pdf): PnP-и-Правила/",
+        "Видео (45с + 5м): Видео/",
+        "Отчёт и дневники: Отчет-о-тестировании/",
+    ], fnt(FONT_REG, 24), 590, bullet_col=AMBER, item_gap=18)
 
     d.rounded_rectangle([1215, 865, 1798, 932], radius=12, fill=CYAN_DARK, outline=CYAN, width=2)
     draw_centered(d, 1506, 898, "СПАСИБО! ГОТОВЫ СЫГРАТЬ ДЕМО-ПАРТИЮ!", fnt(FONT_BOLD, 21), WHITE)
