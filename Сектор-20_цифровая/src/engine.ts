@@ -486,6 +486,9 @@ export class GameEngine extends EventEmitter {
     this.state.subPhase = 'overseer_spawn';
     this.state.spawnsThisTurn = 0;
     this.state.rushUsedThisTurn = false;
+    for (const sw of this.state.swarms) {
+      sw.justSpawned = false;
+    }
 
     const gain = getBiomassIncome(this.state.basePos);
     const prev = this.state.biomass;
@@ -561,6 +564,7 @@ export class GameEngine extends EventEmitter {
       hp: unit.maxHp,
       maxHp: unit.maxHp,
       movedThisTurn: false,
+      justSpawned: true,
     };
     this.state.swarms.push(sw);
 
@@ -768,9 +772,14 @@ export class GameEngine extends EventEmitter {
     this.state.subPhase = 'overseer_attack';
     this.state.phaseBusy = true;
 
-    // Order: 1) Плеваки in Base Zone (or on Base), 2) Melee bugs on Base cell
+    // Order: 1) Плеваки in Base Zone (or on Base) that were NOT spawned this turn, 2) Melee bugs on Base cell
     const rangedIds = this.state.swarms
-      .filter((s) => s.kind === 'plevaka' && isInShootRange(this.state.basePos, s.pos))
+      .filter(
+        (s) =>
+          s.kind === 'plevaka' &&
+          !s.justSpawned &&
+          (isInBaseZone(this.state.basePos, s.pos) || s.pos === this.state.basePos)
+      )
       .map((s) => s.id);
     const meleeIds = this.state.swarms
       .filter((s) => s.kind !== 'plevaka' && s.pos === this.state.basePos)

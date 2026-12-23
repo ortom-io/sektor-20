@@ -33,6 +33,7 @@ export interface SwarmEntity {
   hp: number;
   maxHp: number;
   movedThisTurn: boolean;
+  justSpawned?: boolean;
 }
 
 export interface MineEntity {
