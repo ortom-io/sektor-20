@@ -490,7 +490,46 @@ def build_long_overview():
     render_voiced_video(segments, os.path.join(OUT_DIR, "02_Обзор_и_Правила_Сектор_20_5мин.mp4"), tempo=1.10, bgm_vol=0.12)
 
 
+def build_live_teaser(src_video):
+    """Подгоняет живой геймплейный исходник под 58 сек (1.13x) и перекрывает старый заголовок на «⚙ СЕКТОР 20»."""
+    tmp = tempfile.mkdtemp(prefix="sektor20_live_")
+    try:
+        patch_png = os.path.join(tmp, "hud_patch.png")
+        patch = Image.new("RGBA", (220, 28), (26, 30, 32, 255))
+        d = ImageDraw.Draw(patch)
+        d.text((8, 4), "⚙ СЕКТОР 20", font=fnt(FONT_BOLD, 17), fill=AMBER)
+        patch.save(patch_png)
+
+        out_mp4 = os.path.join(OUT_DIR, "01_Тизер_Сектор_20_58сек.mp4")
+        subprocess.run(
+            [
+                "ffmpeg", "-y", "-hide_banner", "-loglevel", "error",
+                "-t", "65.2", "-i", src_video,
+                "-i", patch_png,
+                "-filter_complex",
+                "[0:v]setpts=PTS/1.13[vfast];"
+                "[vfast][1:v]overlay=4:79:enable='between(t,0,34.7)+between(t,47.4,60)'[vout];"
+                "[0:a]atempo=1.13[aout]",
+                "-map", "[vout]", "-map", "[aout]",
+                "-c:v", "libx264", "-preset", "fast", "-crf", "23", "-pix_fmt", "yuv420p",
+                "-c:a", "aac", "-b:a", "160k",
+                "-movflags", "+faststart",
+                out_mp4,
+            ],
+            check=True,
+        )
+        print(f"Saved {out_mp4} ({get_audio_dur(out_mp4):.1f}s)")
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
 if __name__ == "__main__":
-    build_teaser()
-    build_long_overview()
-    print("ALL VOICED VIDEOS DONE!")
+    import sys
+    if len(sys.argv) >= 3 and sys.argv[1] == "--live-teaser":
+        build_live_teaser(sys.argv[2])
+    elif "--all" in sys.argv:
+        build_teaser()
+        build_long_overview()
+    else:
+        build_long_overview()
+    print("VIDEOS DONE!")
